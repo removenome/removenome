@@ -167,6 +167,23 @@ details p{font-size:15.5px;color:var(--tx);padding-bottom:10px;white-space:pre-l
 .resumo li{font-size:14px;color:#33405f;margin-bottom:5px;line-height:1.42}
 .resumo li.dest{font-weight:700;color:var(--tx)}
 .mp{text-align:center;font-size:13.5px;color:var(--mut);margin-top:10px}
+.restr{margin:6px 0 4px;border:1px solid var(--bd);border-radius:14px;overflow:hidden}
+.restr-tit{display:flex;align-items:center;justify-content:space-between;background:#fff1f2;color:var(--vm2);font-weight:800;font-size:15px;padding:10px 12px}
+.restr-tit span{background:var(--vm);color:#fff;border-radius:999px;min-width:26px;text-align:center;padding:1px 8px;font-size:13.5px}
+.restr ul{list-style:none;margin:0;padding:0}
+.restr li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;border-top:1px solid var(--bd)}
+.restr .rc{min-width:0}
+.restr .rc b{display:block;font-size:15px;color:var(--tx);overflow-wrap:anywhere}
+.restr .rc span{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.restr .rv{font-weight:800;font-size:15px;color:var(--vm2);white-space:nowrap}
+.restr-tot{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:var(--az1);font-weight:800;color:var(--tx);border-top:1px solid var(--bd)}
+.restr-tot b{font-size:17px;color:var(--vm2)}
+.contratar{text-align:center;border:3px solid var(--am)}
+.contratar h3{margin:0 0 4px;font-size:19px;color:var(--tx)}
+.contratar .pc{font-size:15px;color:var(--mut);margin:4px 0 0;line-height:1.45}
+.contratar .pc b{color:var(--tx)}
+.contratar .salvo{font-size:13.5px;margin-top:12px}
+.contratar #bContratar{font-size:19px;padding:18px 12px}
 .exp{text-align:center;border:3px solid var(--vm)}
 .exp .ic{font-size:34px;line-height:1}
 
@@ -313,7 +330,7 @@ footer a,footer button{color:#fff}
       <label class="l" for="cpf" id="lbCpf">Digite o seu CPF</label>
       <input class="in g" type="tel" id="cpf" inputmode="numeric" maxlength="18" placeholder="000.000.000-00" autocomplete="off">
       <input type="text" id="site" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="chk" id="lbConsent"><input type="checkbox" id="consent"><span id="txConsent">Este CPF é meu. Autorizo a consulta nos órgãos de proteção ao crédito e o contato da Remove Nome por WhatsApp e e-mail (LGPD).</span></label>
+      <label class="chk" id="lbConsent"><input type="checkbox" id="consent"><span id="txConsent">Este CPF é meu. Autorizo a consulta nos órgãos de proteção ao crédito e o contato da Remove Nome por WhatsApp e e-mail, inclusive com ofertas (LGPD). Posso pedir para sair quando quiser.</span></label>
       <div class="msg" id="mCpf" role="alert"></div>
       <button type="submit" class="btn btn-y" id="bCpf">Consultar meu CPF grátis</button>
     </form>
@@ -353,6 +370,7 @@ footer a,footer button{color:#fff}
       <span class="tag" id="rTag">RESULTADO DA CONSULTA</span>
       <h2 id="rTit">Encontramos restrição no seu CPF</h2>
       <div class="gauge" id="rGauge" hidden></div>
+      <div class="restr" id="rRestr" hidden></div>
       <p class="sit" id="rSit"></p>
       <details id="rDet" hidden><summary>O que isso significa pra você</summary><p id="rSig"></p></details>
     </div>
@@ -368,7 +386,14 @@ footer a,footer button{color:#fff}
       <p class="sub" style="margin:10px 0 0;font-size:14px" id="appsNota">Os botões levam às páginas oficiais de cada aplicativo, onde você escolhe a loja do seu celular. Se o seu CPF não tiver dívida negativada, você não precisa do serviço.</p>
     </div>
 
-    <div class="card oferta" id="ofAtiva">
+    <div class="card contratar" id="rContratar" hidden>
+      <h3 id="ctTit">Quer limpar o seu nome?</h3>
+      <p class="pc" id="ctPreco"></p>
+      <button type="button" class="btn btn-y" id="bContratar">CONTRATAR O SERVIÇO</button>
+      <p class="pc salvo">Pode pensar com calma: este resultado fica salvo neste aparelho. É só abrir o link de novo.</p>
+    </div>
+
+    <div class="card oferta" id="ofAtiva" hidden>
       <div class="timer" id="timer">⏱ Valor promocional garantido nesta página por <b id="tRest">--:--</b></div>
       <div class="of-in">
         <div class="of-cab"><span id="ofTipo">Ação Limpa Nome · Pessoa Física</span><span>Valor promocional</span></div>
@@ -663,7 +688,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
 
   // ---------- acesso guardado neste aparelho ----------
   function salvarAcesso() { try { localStorage.setItem('rnOferta', JSON.stringify({ p: E.proto, t: E.t, ts: Date.now() })); } catch (e) {} }
-  function esquecerAcesso() { ger++; E = { proto: '', t: '' }; S = {}; try { localStorage.removeItem('rnOferta'); } catch (e) {} }
+  function esquecerAcesso() { ger++; E = { proto: '', t: '' }; S = {}; compraAberta = false; try { localStorage.removeItem('rnOferta'); } catch (e) {} }
   function lerAcesso() {
     var h = location.hash.match(/^#r=(RN-\d{4}-\d{5})\.([0-9a-f]{32})$/i);
     if (h) {
@@ -797,7 +822,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
     $('h1Doc').textContent = pj ? 'Consulte seu CNPJ grátis' : 'Consulte seu CPF grátis';
     $('lbCpf').textContent = pj ? 'Digite o CNPJ da empresa' : 'Digite o seu CPF';
     $('cpf').placeholder = pj ? '00.000.000/0000-00' : '000.000.000-00';
-    $('txConsent').textContent = pj ? 'Sou representante legal desta empresa. Autorizo a consulta nos órgãos de proteção ao crédito e o contato da Remove Nome por WhatsApp e e-mail (LGPD).' : 'Este CPF é meu. Autorizo a consulta nos órgãos de proteção ao crédito e o contato da Remove Nome por WhatsApp e e-mail (LGPD).';
+    $('txConsent').textContent = pj ? 'Sou representante legal desta empresa. Autorizo a consulta nos órgãos de proteção ao crédito e o contato da Remove Nome por WhatsApp e e-mail, inclusive com ofertas (LGPD). Posso pedir para sair quando quiser.' : 'Este CPF é meu. Autorizo a consulta nos órgãos de proteção ao crédito e o contato da Remove Nome por WhatsApp e e-mail, inclusive com ofertas (LGPD). Posso pedir para sair quando quiser.';
     $('bCpf').textContent = pj ? 'Consultar meu CNPJ grátis' : 'Consultar meu CPF grátis';
     $('cf1').textContent = pj ? 'Consulte seu CNPJ grátis.' : 'Consulte seu CPF grátis.';
     msg('mCpf', ''); $('cpf').classList.remove('err');
@@ -807,6 +832,8 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
   }
   $('tCPF').addEventListener('click', function () { if (TIPO !== 'CPF') setTipo('CPF'); });
   $('tCNPJ').addEventListener('click', function () { if (TIPO !== 'CNPJ') setTipo('CNPJ'); });
+  // Link direto para empresas: oferta.html?cnpj (também aceita ?tipo=cnpj) já abre na opção CNPJ
+  try { var qsTipo = new URLSearchParams(location.search); if (qsTipo.has('cnpj') || /^(cnpj|pj|empresa)$/i.test(qsTipo.get('tipo') || '')) setTipo('CNPJ', true); } catch (e) {}
   $('cpf').addEventListener('input', function () {
     var v = soNum(this.value).slice(0, 14);
     if (v.length > 11 && TIPO !== 'CNPJ') setTipo('CNPJ', true);
@@ -855,7 +882,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
       if (r.ok) {
         ger++;
         E = { proto: r.protocolo, t: r.token }; salvarAcesso();
-        contatoOk = false; temResultado = false; retentou = false; modoFila = !!r.foraHorario; S = {};
+        contatoOk = false; temResultado = false; retentou = false; modoFila = !!r.foraHorario; S = {}; compraAberta = false;
         track('Search');
         abrirConsulta();
         dispararConsulta();
@@ -1042,7 +1069,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
   function mostrarOferta() {
     var cond = declara(), ios = /iPhone|iPad|iPod/i.test(UA);
     $('rApps').hidden = !cond;
-    $('rGauge').hidden = true; $('rDet').hidden = true;
+    $('rGauge').hidden = true; $('rDet').hidden = true; $('rRestr').hidden = true; $('rSit').hidden = false;
     $('rTag').textContent = cond ? 'SEU PEDIDO' : 'RESULTADO DA CONSULTA';
     var pj = ehPJ();
     Array.prototype.forEach.call(document.querySelectorAll('#rApps .app'), function (a) { a.hidden = pj ? a.id !== 'appEmp' : a.id === 'appEmp'; });
@@ -1066,6 +1093,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
       $('rTit').textContent = (S.nome ? S.nome + ', encontramos' : 'Encontramos') + ' restrição no seu CPF';
       $('rSit').textContent = S.situacao || 'A consulta no SCPC/Boa Vista apontou registro de restrição no seu CPF.';
       if (S.score !== null && S.score !== undefined) { $('rGauge').innerHTML = ponteiro(S.score); $('rGauge').hidden = false; }
+      if (S.restricoes && S.restricoes.length) { listaRestricoes(S.restricoes, S.totalRestricoes); $('rSit').hidden = true; }
       if (S.significa) { $('rSig').textContent = S.significa; $('rDet').hidden = false; }
       $('aceiteTxt').textContent = 'Li o resumo e aceito o contrato da Ação Limpa Nome.';
     }
@@ -1073,18 +1101,64 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
     mostrar('eOferta');
     track('ViewContent', { value: CFG.total, currency: 'BRL' });
     if (S.pixAtivo) { gerarPix(true); return; }
-    iniciarReserva();
+    if (compraAberta) { abrirCompra(true); return; }
+    mostrarSoResultado();
   }
+
+  // ---------- lista das restrições: onde está e quanto é ----------
+  function listaRestricoes(itens, total) {
+    var box = $('rRestr'); box.innerHTML = '';
+    var tit = document.createElement('div'); tit.className = 'restr-tit';
+    tit.appendChild(document.createTextNode(itens.length === 1 ? 'Restrição encontrada' : 'Restrições encontradas'));
+    var n = document.createElement('span'); n.textContent = itens.length; tit.appendChild(n); box.appendChild(tit);
+    var ul = document.createElement('ul');
+    itens.forEach(function (r) {
+      var li = document.createElement('li'), rc = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span'), rv = document.createElement('div');
+      rc.className = 'rc'; rv.className = 'rv';
+      b.textContent = r.credor;
+      sp.textContent = [r.onde, r.data].filter(function (x) { return x; }).join(' · ');
+      rv.textContent = r.valor || '';
+      rc.appendChild(b); if (sp.textContent) rc.appendChild(sp);
+      li.appendChild(rc); li.appendChild(rv); ul.appendChild(li);
+    });
+    box.appendChild(ul);
+    if (total) { var t = document.createElement('div'); t.className = 'restr-tot'; var l = document.createElement('span'); l.textContent = 'Total'; var v = document.createElement('b'); v.textContent = total; t.appendChild(l); t.appendChild(v); box.appendChild(t); }
+    box.hidden = false;
+  }
+
+  // ---------- 1º o resultado (fica salvo); a compra abre no botão "Contratar o serviço" ----------
+  var compraAberta = false;
+  function mostrarSoResultado() {
+    clearInterval(tReserva);
+    var pj = ehPJ(), cond = declara();
+    $('ofAtiva').hidden = true; $('ofExp').hidden = true; $('rContratar').hidden = false;
+    $('ctTit').textContent = cond ? (pj ? 'Achou dívida negativada no CNPJ?' : 'Achou dívida negativada nos aplicativos?') : (pj ? 'Quer limpar o nome da sua empresa?' : 'Quer limpar o seu nome?');
+    $('ctPreco').innerHTML = 'Ação Limpa Nome ' + (pj ? 'para empresa ' : '') + 'por <b>' + brl(CFG.total) + '</b>: 1ª parcela de <b>' + brl(CFG.entrada) + '</b> no Pix e a 2ª só depois da baixa comprovada.';
+    atualizarBarra();
+  }
+  function abrirCompra(semRolar) {
+    compraAberta = true;
+    $('rContratar').hidden = true;
+    iniciarReserva();
+    if (!semRolar) { try { $('ofAtiva').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { $('ofAtiva').scrollIntoView(); } }
+    track('InitiateCheckout', { value: CFG.total, currency: 'BRL' });
+  }
+  $('bContratar').addEventListener('click', function () { abrirCompra(false); });
 
   // ---------- cronômetro do valor promocional (o prazo é conferido no servidor) ----------
   function iniciarReserva() {
     clearInterval(tReserva);
+    if (S.semCronometro) {   // o valor vale até o fim da ação: sem relógio por pessoa (o prazo da ação aparece no alto e na oferta)
+      $('timer').hidden = true; $('ofAtiva').hidden = false; $('ofExp').hidden = true;
+      atualizarBarra(); return;
+    }
+    $('timer').hidden = false;
     if (!S.reservaAte || S.reservaAte - agora() <= 0) { reservaAcabou(); return; }
     $('ofAtiva').hidden = false; $('ofExp').hidden = true;
     tickReserva(); tReserva = setInterval(tickReserva, 500);
     atualizarBarra();
   }
-  function restante() { return Math.max(0, Math.floor((S.reservaAte - agora()) / 1000)); }
+  function restante() { return S.semCronometro ? 0 : Math.max(0, Math.floor(((S.reservaAte || 0) - agora()) / 1000)); }
   function relogio(s) { return dois(Math.floor(s / 60)) + ':' + dois(s % 60); }
   function tickReserva() {
     var s = restante();
@@ -1318,13 +1392,20 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
       var r = $('fCpf').getBoundingClientRect();
       on = !(r.top < window.innerHeight - 90 && r.bottom > 40);
       ba.classList.add('so'); $('baBtn').textContent = 'Consultar grátis';
+    } else if (etapa === 'eOferta' && !$('rContratar').hidden) {
+      var c = $('bContratar').getBoundingClientRect();
+      on = !(c.top < window.innerHeight - 20 && c.bottom > 0);
+      ba.classList.remove('so');
+      $('baTxt').innerHTML = '<b></b>em 2 parcelas';
+      $('baTxt').querySelector('b').textContent = brl(CFG.total);
+      $('baBtn').textContent = 'Contratar';
     } else if (etapa === 'eOferta' && !$('ofAtiva').hidden) {
       var p = $('bPix').getBoundingClientRect();
       on = !(p.top < window.innerHeight - 20 && p.bottom > 0);
       ba.classList.remove('so');
-      if (!$('baTxt').firstChild) $('baTxt').innerHTML = '<b></b>garantido por <em></em>';
+      $('baTxt').innerHTML = S.semCronometro ? '<b></b>valor promocional da ação' : '<b></b>garantido por <em></em>';
       $('baTxt').querySelector('b').textContent = '1ª parcela ' + brl(CFG.entrada);
-      $('baTxt').querySelector('em').textContent = relogio(restante());
+      if (!S.semCronometro) $('baTxt').querySelector('em').textContent = relogio(restante());
       $('baBtn').textContent = 'Pagar no Pix';
     }
     ba.classList.toggle('on', on);
@@ -1332,6 +1413,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
   }
   $('baBtn').addEventListener('click', function () {
     if (etapa === 'eCpf') { $('eCpf').scrollIntoView({ block: 'center', behavior: 'smooth' }); setTimeout(function () { try { $('cpf').focus({ preventScroll: true }); } catch (e) {} }, 400); }
+    else if (etapa === 'eOferta' && !$('rContratar').hidden) abrirCompra(false);
     else if (etapa === 'eOferta') { if ($('aceite').checked) gerarPix(false); else { msg('mOf', 'Marque que leu o resumo e aceita o contrato.'); piscar('lbAceite'); } }
   });
   window.addEventListener('scroll', atualizarBarra, { passive: true });
