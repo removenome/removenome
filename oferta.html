@@ -777,7 +777,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
     $('ofTipo').textContent = ehPJ() ? 'Ação Limpa Nome · Empresa' : 'Ação Limpa Nome · Pessoa Física';
     var int = Math.floor(CFG.total), cent = Math.round((CFG.total - int) * 100);
     $('pPor').innerHTML = 'R$ ' + String(int).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + '<small>,' + dois(cent) + '</small>';
-    // Preço riscado (tabela dez/2026): CPF de R$ 1.200 por R$ 699 | CNPJ de R$ 1.500 por R$ 1.200
+    // Preço riscado (tabela dez/2026): CPF de R$ 1.200 por R$ 699 | CNPJ de R$ 1.500 por R$ 600 (Promoção de Natal)
     var cheio = ehPJ() ? 1500 : 1200;
     if (cheio > CFG.total) { $('pDe').textContent = 'De ' + brl(cheio) + ' por'; $('pDe').hidden = false; }
     else $('pDe').hidden = true;
@@ -830,7 +830,7 @@ var FOLDER_ATE_MS = Date.parse(FOLDER_ATE) || 0;
   }
   var TIPO = 'CPF';
   var OF_PF = { total: CFG.total, entrada: CFG.entrada, conclusao: CFG.conclusao, cheio: 0, resumo: CFG.resumo };
-  var OF_PJ = { total: 1200, entrada: 600, conclusao: 600, cheio: 0, resumo: null };
+  var OF_PJ = { total: 600, entrada: 300, conclusao: 300, cheio: 0, resumo: null };   // Promoção de Natal (o servidor confirma o valor)
   function mascaraCnpj(v) {
     v = soNum(v).slice(0, 14);
     return v.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2');

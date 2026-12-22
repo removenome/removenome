@@ -619,10 +619,10 @@ function renderizarResultadoGratis(d){
     ? `<div class="gauge-box">${svgGaugeGratis(score)}</div>`
     : '';
 
-  // Tabela (dez/2026): CPF R$ 1.200 -> R$ 699 (PROMO699) | CNPJ R$ 1.500 -> R$ 1.200 (PROMO1200)
+  // Tabela (dez/2026): CPF R$ 1.200 -> R$ 699 (PROMO699) | CNPJ R$ 1.500 -> R$ 600 na Promoção de Natal (PROMO600)
   const pj = String(d.tipo || '').toUpperCase() === 'CNPJ';
   const promo = pj
-    ? { de: 'R$ 1.500', por: 'R$ 1.200', cupom: 'PROMO1200', parcelas: '2x de R$ 600' }
+    ? { de: 'R$ 1.500', por: 'R$ 600', cupom: 'PROMO600', parcelas: '2x de R$ 300' }
     : { de: 'R$ 1.200', por: 'R$ 699', cupom: 'PROMO699', parcelas: '2x de R$ 349,50' };
 
   // Com restrição: a oferta abre já preenchida (CPF/CNPJ, nome e e-mail). Os dados ficam só nesta aba do navegador,

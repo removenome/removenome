@@ -504,14 +504,15 @@ let cupomAtivo = null; // { codigo, desconto, avista, ... }
 //   ate: 'AAAA-MM-DD' = último dia de validade (opcional)
 // ============================================================
 //   Link com cupom já aplicado: contrato-remove-nome.html?tipo=CPF&cupom=PROMO699
-//                               contrato-remove-nome.html?tipo=CNPJ&cupom=PROMO1200
+//                               contrato-remove-nome.html?tipo=CNPJ&cupom=PROMO600
 // Tabela (dez/2026): CPF R$ 1.200 cheio -> R$ 699 na promoção (cupom PROMO699, desconto de R$ 501)
-//                    CNPJ R$ 1.500 cheio -> R$ 1.200 na promoção (cupom PROMO1200, desconto de R$ 300)
+//                    CNPJ R$ 1.500 cheio -> R$ 600 na Promoção de Natal (cupom PROMO600; fora dela era R$ 1.200 com PROMO1200)
 // ============================================================
 const VALOR_CHEIO = { CPF: 1200, CNPJ: 1500 };
 const CUPONS_VALIDOS = {
   'PROMO699':  { precoFixo: 699,  somente: 'CPF',  avista: false },
-  'PROMO1200': { precoFixo: 1200, somente: 'CNPJ', avista: false }
+  'PROMO600':  { precoFixo: 600,  somente: 'CNPJ', avista: false },
+  'PROMO1200': { precoFixo: 600,  somente: 'CNPJ', avista: false }   // links antigos: na Promoção de Natal também sai por R$ 600
 };
 
 function formatBRL(n) {
